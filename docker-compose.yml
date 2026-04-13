@@ -1,0 +1,24 @@
+services:
+  mongo:
+    image: mongo:8.0
+    container_name: mongo-test
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: rootpass
+      MONGO_INITDB_DATABASE: devdb
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongo-data:/data/db
+      - ./init:/docker-entrypoint-initdb.d
+
+  ssh:
+    build: ./ssh
+    container_name: ssh-tunnel-mongo
+    restart: unless-stopped
+    ports:
+      - "2224:2222"
+
+volumes:
+  mongo-data:

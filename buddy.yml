@@ -1,0 +1,51 @@
+- pipeline: test
+  refs:
+  - refs/heads/master
+  fail_on_prepare_env_warning: true
+  events:
+  - type: WEBHOOK
+  targets:
+  - target: proxy-do-mongo
+    type: SSH
+    name: proxy-do-mongo
+    host: 192.168.10.226
+    port: 2224
+    auth:
+      username: tunnel
+      password: tunnel
+  actions:
+  - action: Run MongoDB queries via proxy
+    type: MONGOSH_CLI
+    shell: BASH
+    version: "8.0"
+    execute_commands:
+    - mongosh --quiet "$MONGOSH_URI" --eval 'db.testowa.find()'
+    targets:
+    - target: mongo
+      type: MONGO
+      name: Local MongoDB
+      host: mongo
+      port: "27017"
+      database: devdb
+      auth_source: admin
+      auth:
+        username: testuser
+        password: testpass
+      proxy: proxy-do-mongo
+  - action: Run MongoDB queries directly
+    type: MONGOSH_CLI
+    shell: BASH
+    version: "8.0"
+    execute_commands:
+    - mongosh --quiet "$MONGOSH_URI" --eval 'db.testowa.find()'
+    targets:
+    - target: mongo-direct
+      type: MONGO
+      name: Direct MongoDB
+      host: 192.168.10.226
+      port: "27018"
+      database: devdb
+      auth_source: admin
+      auth:
+        username: testuser
+        password: testpass
